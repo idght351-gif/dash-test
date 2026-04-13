@@ -1,0 +1,51 @@
+// ===============================================================
+// 상정된 데이터 모델
+// ===============================================================
+//
+// 컬렉션: sales_data
+// 문서 ID: 자동 생성 (saleId)
+// 필드:
+//   - orderNumber: string (필수) - 주문번호
+//   - productName: string (필수) - 상품명
+//   - price: number (필수) - 가격(원)
+//   - date: string (필수, ISO 8601) - 판매 날짜
+//   - paymentMethod: string (필수) - 결제 방식
+//
+// ===============================================================
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // 헬퍼 함수
+    // ===============================================================
+    
+    // 인증된 사용자인지 확인
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // 데이터 유효성 검사
+    function isValidSale(data) {
+      return data.keys().hasAll(['orderNumber', 'productName', 'price', 'date', 'paymentMethod']) &&
+             data.orderNumber is string && data.orderNumber.size() > 0 &&
+             data.productName is string && data.productName.size() > 0 &&
+             data.price is number && data.price >= 0 &&
+             data.date is string &&
+             data.paymentMethod is string;
+    }
+
+    // ===============================================================
+    // 규칙 정의
+    // ===============================================================
+
+    match /sales_data/{saleId} {
+      // 모든 사용자가 읽고 생성할 수 있도록 허용 (초기 시딩 및 대시보드 조회용)
+      allow read, create: if true;
+      
+      // 인증된 사용자만 수정 및 삭제 가능
+      allow update, delete: if isAuthenticated();
+    }
+  }
+}

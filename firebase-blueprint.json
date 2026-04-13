@@ -1,0 +1,39 @@
+{
+  "entities": {
+    "Sale": {
+      "title": "Sale",
+      "description": "판매 데이터를 나타내는 엔티티",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "description": "주문번호"
+        },
+        "productName": {
+          "type": "string",
+          "description": "상품명"
+        },
+        "price": {
+          "type": "number",
+          "description": "가격(원)"
+        },
+        "date": {
+          "type": "string",
+          "format": "date-time",
+          "description": "판매 날짜"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "description": "결제 방식"
+        }
+      },
+      "required": ["orderNumber", "productName", "price", "date", "paymentMethod"]
+    }
+  },
+  "firestore": {
+    "/sales_data/{saleId}": {
+      "schema": "Sale",
+      "description": "판매 내역 컬렉션"
+    }
+  }
+}
